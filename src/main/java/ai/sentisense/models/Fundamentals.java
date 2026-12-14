@@ -42,8 +42,6 @@ public class Fundamentals extends ApiObject {
     private Double weightedAverageSharesDiluted;
     @JsonProperty("sharesOutstanding")
     private Double sharesOutstanding;
-    @JsonProperty("source")
-    private String source;
     @JsonProperty("sourceRef")
     private String sourceRef;
     @JsonProperty("secFiled")
@@ -191,14 +189,6 @@ public class Fundamentals extends ApiObject {
     @Deprecated
     public Double getSharesOutstanding() {
         return sharesOutstanding;
-    }
-
-    /**
-     * Deprecated. Removed in 1.0.0.
-     */
-    @Deprecated
-    public String getSource() {
-        return source;
     }
 
     /**

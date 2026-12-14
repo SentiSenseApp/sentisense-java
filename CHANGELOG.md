@@ -13,9 +13,9 @@
   compare them. `MetricBaseline.getTtlDays()` and `MetricBaselineDay.getDayName()` read the two
   fields the API returns beside the documented ones.
 
-### Deprecated
+### Removed
 
-- `Fundamentals.getSource()`. Removed in 1.0.0.
+- `Fundamentals.getSource()`: the API always sends an empty string there.
 
 ## 0.1.0
 
