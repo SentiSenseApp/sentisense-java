@@ -2,10 +2,12 @@ package ai.sentisense;
 
 import static ai.sentisense.Query.seg;
 
+import ai.sentisense.models.MetricBaselines;
 import ai.sentisense.models.MetricDistribution;
 import ai.sentisense.models.MetricSlice;
 import ai.sentisense.models.ServingMetric;
 import ai.sentisense.params.MetricDistributionOptions;
+import ai.sentisense.params.MetricMeanByOptions;
 import ai.sentisense.params.MetricsOptions;
 import java.util.List;
 import java.util.Map;
@@ -105,6 +107,81 @@ public final class EntityMetricsResource {
                 "/api/v2/metrics/entity/" + seg(entity) + "/metric/" + seg(metric) + "/slices",
                 null,
                 Types.list(MetricSlice.class));
+    }
+
+    /**
+     * Get the mean of a metric per source, publisher or type over a window.
+     *
+     * <p>Returns a flat map of dimension value to mean, e.g. <code>{News=0.42, Reddit=-0.05}</code>.
+     * For <code>"sentiment"</code> by <code>"source"</code> each value is that source's average
+     * polarity in [-1, 1], the mean of its daily readings with each day counting once: the same
+     * numbers <code>getDistribution(symbol, "sentiment")</code> returns. Set <code>weighting</code>
+     * to <code>"mentions"</code> to weight each day by its mentions instead, so each mention counts
+     * once; values with fewer than 10 mentions in the window are then left out. A window with no
+     * data returns an empty map.
+     *
+     * <p>Available on every tier; each call counts against the monthly quota.
+     *
+     * @param symbol a ticker or an entity slug
+     * @param metricType the metric to average, such as {@code "sentiment"}
+     * @param dimension what to group by: {@code "source"}, {@code "publisher"} or {@code "type"}
+     * @param options optional window as {@code startTime} and {@code endTime} in epoch milliseconds
+     *     (the API defaults to the last 7 days) and {@code weighting}, or {@code null} for the defaults
+     * @return dimension value to mean
+     * @throws SentiSenseException before any request when {@code symbol}, {@code metricType} or
+     *     {@code dimension} is empty, whitespace only, {@code "."} or {@code ".."}; on an API error,
+     *     a timeout or a network failure
+     */
+    public Map<String, Double> getMeanBy(
+            String symbol, String metricType, String dimension, MetricMeanByOptions options) {
+        String entity = requirePathSegment("entityMetrics.getMeanBy", "symbol", symbol);
+        String metric = requirePathSegment("entityMetrics.getMeanBy", "metricType", metricType);
+        String by = requirePathSegment("entityMetrics.getMeanBy", "dimension", dimension);
+        return core.get(
+                "/api/v2/metrics/entity/" + seg(entity) + "/metric/" + seg(metric) + "/mean-by/" + seg(by),
+                options == null ? null : options.toQueryParams(),
+                Types.map(Double.class));
+    }
+
+    /**
+     * Same as {@link #getMeanBy(String, String, String, MetricMeanByOptions)} with the server's defaults.
+     *
+     * @param symbol a ticker or an entity slug
+     * @param metricType the metric to average, such as {@code "sentiment"}
+     * @param dimension what to group by: {@code "source"}, {@code "publisher"} or {@code "type"}
+     * @return dimension value to mean
+     * @throws SentiSenseException on an invalid path argument, an API error, a timeout or a network failure
+     */
+    public Map<String, Double> getMeanBy(String symbol, String metricType, String dimension) {
+        return getMeanBy(symbol, metricType, dimension, null);
+    }
+
+    /**
+     * Get the weekly baselines for one entity's metric: a historical baseline (the entity against
+     * its own past) and a peer baseline (against comparable entities).
+     *
+     * <p><code>baselines</code> holds the types that have been computed, keyed
+     * <code>"HISTORICAL_WEEKLY"</code> and <code>"PEER_WEEKLY"</code>;
+     * <code>availableBaselines</code> lists those keys. Read the units note on
+     * {@link ai.sentisense.models.MetricBaselineWeek} before comparing a baseline with a daily
+     * reading: the baseline values are means over stored rows, not the daily series' unit.
+     *
+     * <p>Available on every tier; each call counts against the monthly quota.
+     *
+     * @param symbol a ticker or an entity slug
+     * @param metricType the metric, such as {@code "sentiment"} or {@code "mentions"}
+     * @return the decoded response
+     * @throws SentiSenseException before any request when {@code symbol} or {@code metricType} is
+     *     empty, whitespace only, {@code "."} or {@code ".."}; on an API error, a timeout or a
+     *     network failure
+     */
+    public MetricBaselines getBaselines(String symbol, String metricType) {
+        String entity = requirePathSegment("entityMetrics.getBaselines", "symbol", symbol);
+        String metric = requirePathSegment("entityMetrics.getBaselines", "metricType", metricType);
+        return core.get(
+                "/api/v2/metrics/entity/" + seg(entity) + "/baselines/" + seg(metric),
+                null,
+                MetricBaselines.class);
     }
 
     /**

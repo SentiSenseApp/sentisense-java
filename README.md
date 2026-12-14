@@ -12,14 +12,14 @@ Maven:
 <dependency>
   <groupId>ai.sentisense</groupId>
   <artifactId>sentisense-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation "ai.sentisense:sentisense-java:0.1.0"
+implementation "ai.sentisense:sentisense-java:0.2.0"
 ```
 
 You need an API key. The free one at [app.sentisense.ai/get-api-key](https://app.sentisense.ai/get-api-key) works with every endpoint.
@@ -145,6 +145,8 @@ Documents carry sentiment, entities and a link, not the article text. `getStoryD
 client.entityMetrics().getMetrics("AAPL", new MetricsOptions().metricType("sentiment"))  // one metric over time
 client.entityMetrics().getDistribution("AAPL", "mentions", new MetricDistributionOptions().dimension("source"))
 client.entityMetrics().getSlices("AAPL", "mentions")        // today only the entity's type marker
+client.entityMetrics().getMeanBy("AAPL", "sentiment", "source", new MetricMeanByOptions().weighting("mentions"))  // mean per source
+client.entityMetrics().getBaselines("AAPL", "mentions")     // weekly historical and peer baselines
 ```
 
 Sentiment runs from -1 to 1. The SentiSense Score is sentiment weighted by attention and has no fixed range. `startTime` and `endTime` are epoch milliseconds. [Metrics API docs](https://sentisense.ai/docs/api/metrics/)

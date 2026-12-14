@@ -51,7 +51,8 @@ class RequestShapeTest {
             "documents.getStoryDetail", "documents.search", "documents.searchStories",
             "earnings.getRanked", "earnings.getReactions", "earnings.getRecent",
             "earnings.getStatistics", "earnings.getSummaries",
-            "entityMetrics.getDistribution", "entityMetrics.getMetrics", "entityMetrics.getSlices",
+            "entityMetrics.getBaselines", "entityMetrics.getDistribution", "entityMetrics.getMeanBy",
+            "entityMetrics.getMetrics", "entityMetrics.getSlices",
             "etfs.analystAggregate", "etfs.holdings", "etfs.insiderAggregate", "etfs.list",
             "etfs.quote", "etfs.sentimentAggregate",
             "indexes.get", "indexes.history", "indexes.list",
@@ -376,6 +377,16 @@ class RequestShapeTest {
                 getList("entityMetrics.getSlices", c -> c.entityMetrics().getSlices("AAPL", "mentions"),
                         "/api/v2/metrics/entity/AAPL/metric/mentions/slices", null),
 
+                get("entityMetrics.getMeanBy", c -> c.entityMetrics().getMeanBy("AAPL", "sentiment", "source"),
+                        "/api/v2/metrics/entity/AAPL/metric/sentiment/mean-by/source", null),
+                get("entityMetrics.getMeanBy#options",
+                        c -> c.entityMetrics().getMeanBy("AAPL", "sentiment", "source",
+                                new MetricMeanByOptions().startTime(1L).endTime(2L).weighting("mentions")),
+                        "/api/v2/metrics/entity/AAPL/metric/sentiment/mean-by/source",
+                        "startTime=1&endTime=2&weighting=mentions"),
+                get("entityMetrics.getBaselines", c -> c.entityMetrics().getBaselines("AAPL", "mentions"),
+                        "/api/v2/metrics/entity/AAPL/baselines/mentions", null),
+
                 // news signals
                 get("newsSignals.getEventCounts", c -> c.newsSignals().getEventCounts("AAPL"),
                         "/api/v2/metrics/entity/AAPL/event-counts", null),
@@ -493,7 +504,7 @@ class RequestShapeTest {
                 .map(c -> c.name.contains("#") ? c.name.substring(0, c.name.indexOf('#')) : c.name)
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(ALL_METHODS, covered);
-        assertEquals(113, ALL_METHODS.size());
+        assertEquals(115, ALL_METHODS.size());
     }
 
     @Test

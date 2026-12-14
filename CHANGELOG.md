@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+
+- `entityMetrics().getMeanBy(symbol, metricType, dimension, options)` returns a metric's mean per source,
+  publisher or type as a `Map<String, Double>`, with an optional window and `weighting("mentions")`
+  through the new `MetricMeanByOptions`.
+- `entityMetrics().getBaselines(symbol, metricType)` returns the weekly historical and peer baselines as
+  `MetricBaselines`, made of `MetricBaseline`, `MetricBaselineWeek` and `MetricBaselineDay`. Baseline
+  values are means over stored rows, not the daily series' unit; the model comments say how to
+  compare them.
+
 ## 0.1.0
 
 First release.

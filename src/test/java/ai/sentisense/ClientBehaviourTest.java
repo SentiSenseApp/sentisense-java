@@ -47,17 +47,17 @@ class ClientBehaviourTest {
             // The server's client telemetry matches sentisense-(python|node|go|java|...)/<version>.
             Pattern sdkUa = Pattern.compile("^sentisense-java/\\d+\\.\\d+\\.\\d+$");
             assertTrue(sdkUa.matcher(SentiSense.userAgent(null)).matches());
-            assertEquals("sentisense-java/0.1.0", SentiSense.userAgent(null));
+            assertEquals("sentisense-java/0.2.0", SentiSense.userAgent(null));
         }
 
         @Test
         void appendsTheUserAgentSuffix() {
-            assertEquals("sentisense-java/0.1.0 my-bot/1.4", SentiSense.userAgent("my-bot/1.4"));
-            assertEquals("sentisense-java/0.1.0", SentiSense.userAgent("   "));
-            assertEquals("sentisense-java/0.1.0 a b", SentiSense.userAgent("a\r\nb\n"));
+            assertEquals("sentisense-java/0.2.0 my-bot/1.4", SentiSense.userAgent("my-bot/1.4"));
+            assertEquals("sentisense-java/0.2.0", SentiSense.userAgent("   "));
+            assertEquals("sentisense-java/0.2.0 a b", SentiSense.userAgent("a\r\nb\n"));
             SentiSense client = SentiSense.builder().apiKey("k").userAgentSuffix("agent/desk")
                     .transport(new FakeTransport()).build();
-            assertEquals("sentisense-java/0.1.0 agent/desk", client.getUserAgent());
+            assertEquals("sentisense-java/0.2.0 agent/desk", client.getUserAgent());
         }
 
         @Test
@@ -67,7 +67,7 @@ class ClientBehaviourTest {
                     .transport(t).build();
             client.screener().run(new ai.sentisense.params.ScreenerExecuteOptions(
                     new ai.sentisense.models.ScreenerPlan()));
-            assertEquals("sentisense-java/0.1.0 my-bot/2", t.last().getHeader("User-Agent"));
+            assertEquals("sentisense-java/0.2.0 my-bot/2", t.last().getHeader("User-Agent"));
             assertEquals("application/json", t.last().getHeader("Content-Type"));
         }
 
@@ -191,6 +191,25 @@ class ClientBehaviourTest {
             assertNull(e.getStatus());
             assertEquals("invalid_argument",
                     assertThrows(SentiSenseException.class, () -> w.client.stocks().getQuote("  ")).getCode());
+            assertTrue(w.transport.requests.isEmpty());
+        }
+
+        @Test
+        void meanByAndBaselinesRefuseBadPathArgumentsBeforeTheRequest() {
+            TestClients.Wired w = TestClients.wired();
+            w.transport.always(200, "{}");
+            for (String bad : new String[] {"", "..", "."}) {
+                assertTrue(assertThrows(SentiSenseException.class,
+                        () -> w.client.entityMetrics().getMeanBy(bad, "sentiment", "source")).getMessage().startsWith("entityMetrics."));
+                assertTrue(assertThrows(SentiSenseException.class,
+                        () -> w.client.entityMetrics().getMeanBy("AAPL", bad, "source")).getMessage().startsWith("entityMetrics."));
+                assertTrue(assertThrows(SentiSenseException.class,
+                        () -> w.client.entityMetrics().getMeanBy("AAPL", "sentiment", bad, null)).getMessage().startsWith("entityMetrics."));
+                assertTrue(assertThrows(SentiSenseException.class,
+                        () -> w.client.entityMetrics().getBaselines(bad, "mentions")).getMessage().startsWith("entityMetrics."));
+                assertTrue(assertThrows(SentiSenseException.class,
+                        () -> w.client.entityMetrics().getBaselines("AAPL", bad)).getMessage().startsWith("entityMetrics."));
+            }
             assertTrue(w.transport.requests.isEmpty());
         }
 

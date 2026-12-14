@@ -71,6 +71,8 @@ class FixturesDecodeTest {
         out.add(new RoundTrip("holders_history_live", fixture("holders_history_live.json"), Types.preview(HoldersHistory.class)));
         out.add(new RoundTrip("institutional_bonds", fixture("institutional_bonds.json"), Types.previewList(InstitutionalBondFlow.class)));
         out.add(new RoundTrip("institutional_options", fixture("institutional_options.json"), Types.previewList(InstitutionalOptionFlow.class)));
+        out.add(new RoundTrip("metric_baselines", fixture("metric_baselines.json"), Types.of(MetricBaselines.class)));
+        out.add(new RoundTrip("metric_baselines_empty", fixture("metric_baselines_empty.json"), Types.of(MetricBaselines.class)));
         out.add(new RoundTrip("metric_slices", fixture("metric_slices.json"), Types.list(MetricSlice.class)));
         out.add(new RoundTrip("options_history_live", fixture("options_history_live.json"), Types.preview(OptionsHistory.class)));
         out.add(new RoundTrip("options_intraday_history", fixture("options_intraday_history.json"), Types.preview(OptionsIntradayHistory.class)));
@@ -473,6 +475,45 @@ class FixturesDecodeTest {
         assertEquals(75, g.getCap());
         assertFalse(g.getNodes().isEmpty());
         assertFalse(g.getEdges().isEmpty());
+    }
+
+    @Test
+    void metricBaselinesDecodeEveryDeclaredField() {
+        MetricBaselines b = decode(fixture("metric_baselines.json"), Types.of(MetricBaselines.class));
+        assertEquals("sentiment", b.getMetricType());
+        assertEquals(List.of("HISTORICAL_WEEKLY", "PEER_WEEKLY"), b.getAvailableBaselines());
+        assertEquals("HISTORICAL_WEEKLY", b.getDefaultBaseline());
+        assertEquals(Boolean.TRUE, b.getShowByDefault());
+        MetricBaseline hist = b.getBaselines().get("HISTORICAL_WEEKLY");
+        MetricBaseline peer = b.getBaselines().get("PEER_WEEKLY");
+        assertEquals("HISTORICAL_WEEKLY", hist.getBaselineType());
+        assertNull(hist.getPeerGroup());
+        assertEquals("peers", peer.getPeerGroup());
+        assertEquals("PEER_WEEKLY", peer.getBaselineType());
+        assertNotNull(peer.getMetricType());
+        assertEquals(1796924572547L, peer.getLastUpdated());
+        MetricBaselineWeek week = hist.getWeeklyData().get(0);
+        assertEquals("2026-W49", week.getWeekOf());
+        assertNotNull(week.getAverageValue());
+        assertNotNull(week.getDataPoints());
+        assertNotNull(week.getWeekStartTimestamp());
+        MetricBaselineDay day = week.getDailyData().get(0);
+        assertEquals("SATURDAY", day.getDayOfWeek());
+        assertEquals(0.3524205756337426, day.getBaselineValue());
+        assertEquals(33, day.getDataPoints());
+        assertEquals(Boolean.TRUE, day.getHasReliableData());
+        assertEquals("Saturday", day.getAdditionalProperties().get("dayName"));
+    }
+
+    @Test
+    void metricBaselinesEmptyAndMeanBySource() {
+        MetricBaselines empty = decode(fixture("metric_baselines_empty.json"), Types.of(MetricBaselines.class));
+        assertTrue(empty.getBaselines().isEmpty());
+        assertTrue(empty.getAvailableBaselines().isEmpty());
+        Map<String, Double> mean = decode(fixture("metric_mean_by_source.json"), Types.map(Double.class));
+        assertEquals(6, mean.size());
+        assertEquals(0.2928704629117996, mean.get("News"));
+        assertEquals(-0.2968253968253968, mean.get("Hacker News"));
     }
 
     @Test
