@@ -19,6 +19,8 @@ public class MetricBaseline extends ApiObject {
     private List<MetricBaselineWeek> weeklyData;
     @JsonProperty("lastUpdated")
     private Long lastUpdated;
+    @JsonProperty("ttlDays")
+    private Integer ttlDays;
 
     /**
      * The metric the baseline was computed for.
@@ -55,5 +57,12 @@ public class MetricBaseline extends ApiObject {
      */
     public Long getLastUpdated() {
         return lastUpdated;
+    }
+
+    /**
+     * How many days the stored baseline is kept before it expires.
+     */
+    public Integer getTtlDays() {
+        return ttlDays;
     }
 }

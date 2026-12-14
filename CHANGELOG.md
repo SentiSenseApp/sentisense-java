@@ -10,7 +10,8 @@
 - `entityMetrics().getBaselines(symbol, metricType)` returns the weekly historical and peer baselines as
   `MetricBaselines`, made of `MetricBaseline`, `MetricBaselineWeek` and `MetricBaselineDay`. Baseline
   values are means over stored rows, not the daily series' unit; the model comments say how to
-  compare them.
+  compare them. `MetricBaseline.getTtlDays()` and `MetricBaselineDay.getDayName()` read the two
+  fields the API returns beside the documented ones.
 
 ## 0.1.0
 

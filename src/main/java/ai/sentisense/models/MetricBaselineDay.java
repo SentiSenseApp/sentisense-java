@@ -20,6 +20,8 @@ public class MetricBaselineDay extends ApiObject {
     private Integer dataPoints;
     @JsonProperty("hasReliableData")
     private Boolean hasReliableData;
+    @JsonProperty("dayName")
+    private String dayName;
 
     /**
      * The day, <code>"MONDAY"</code> through <code>"SUNDAY"</code>.
@@ -48,5 +50,13 @@ public class MetricBaselineDay extends ApiObject {
      */
     public Boolean getHasReliableData() {
         return hasReliableData;
+    }
+
+    /**
+     * The same day as <code>dayOfWeek</code>, as an English display name: <code>"Monday"</code>
+     * through <code>"Sunday"</code>.
+     */
+    public String getDayName() {
+        return dayName;
     }
 }

@@ -492,6 +492,9 @@ class FixturesDecodeTest {
         assertEquals("PEER_WEEKLY", peer.getBaselineType());
         assertNotNull(peer.getMetricType());
         assertEquals(1796924572547L, peer.getLastUpdated());
+        assertEquals(30, peer.getTtlDays());
+        assertEquals(30, hist.getTtlDays());
+        assertFalse(hist.getAdditionalProperties().containsKey("ttlDays"));
         MetricBaselineWeek week = hist.getWeeklyData().get(0);
         assertEquals("2026-W49", week.getWeekOf());
         assertNotNull(week.getAverageValue());
@@ -502,7 +505,8 @@ class FixturesDecodeTest {
         assertEquals(0.3524205756337426, day.getBaselineValue());
         assertEquals(33, day.getDataPoints());
         assertEquals(Boolean.TRUE, day.getHasReliableData());
-        assertEquals("Saturday", day.getAdditionalProperties().get("dayName"));
+        assertEquals("Saturday", day.getDayName());
+        assertFalse(day.getAdditionalProperties().containsKey("dayName"));
     }
 
     @Test
