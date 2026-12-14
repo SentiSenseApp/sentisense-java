@@ -194,14 +194,9 @@ public class Fundamentals extends ApiObject {
     }
 
     /**
-     * Where the period's statement lines came from: <code>"SEC"</code> when at least one line comes
-     * from the company's own SEC filing, <code>"CURATED"</code> when a reviewed correction set the
-     * row, and <code>""</code> (an empty string) when no line comes from the company's SEC filing.
-     *
-     * <p>This and the three fields below are present only on a period served from an SEC-backed record,
-     * and absent (not null) on every other period. A period that carries them today may not tomorrow.
-     * When they are absent the row does not say which source served it.
+     * Deprecated. Removed in 1.0.0.
      */
+    @Deprecated
     public String getSource() {
         return source;
     }
@@ -209,6 +204,10 @@ public class Fundamentals extends ApiObject {
     /**
      * SEC accession number (<code>0000000000-00-000000</code>) of the newest filing behind the
      * period's SEC-sourced lines. Present only when <code>lineSources</code> is.
+     *
+     * <p>This and the two fields below are present only on a period served from an SEC-backed record,
+     * and absent (not null) on every other period. A period that carries them today may not tomorrow.
+     * When they are absent the row does not say which source served it.
      */
     public String getSourceRef() {
         return sourceRef;
