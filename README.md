@@ -39,7 +39,8 @@ PreviewResponse<AnalystConsensus> consensus = client.analyst().consensus("NVDA")
 System.out.println(consensus.getData().getConsensusLabel());
 ```
 
-A runnable version is in [`examples/QuickStart.java`](examples/QuickStart.java).
+A runnable version is in [`examples/QuickStart.java`](examples/QuickStart.java). [`examples/market-report`](examples/market-report)
+is a small Maven project that prints a price, Score and analyst line per ticker.
 
 ## Configuration
 
